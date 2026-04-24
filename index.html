@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>基尔霍夫定律在母线差动保护中的应用</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --paper: #ffffff;
+      --ink: #1f2933;
+      --muted: #5f6b7a;
+      --line: #d8dee8;
+      --accent: #0f766e;
+      --accent-soft: #e4f4f1;
+      --warn: #a16207;
+      --warn-soft: #fff7db;
+      --code: #eef2f6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", sans-serif;
+    }
+
+    header {
+      background: #102027;
+      color: #fff;
+      padding: 42px 20px 34px;
+      border-bottom: 6px solid var(--accent);
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.25;
+      margin: 0 0 14px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin-top: 34px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      font-size: 24px;
+    }
+
+    h3 {
+      margin-top: 22px;
+      font-size: 18px;
+    }
+
+    p { margin: 10px 0; }
+
+    main {
+      max-width: 1080px;
+      margin: 24px auto 54px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    nav {
+      position: sticky;
+      top: 18px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    nav a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 7px 0;
+      border-bottom: 1px solid #eef1f5;
+      font-size: 14px;
+    }
+
+    nav a:last-child { border-bottom: 0; }
+    nav a:hover { color: var(--accent); }
+
+    article {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 30px;
+    }
+
+    .subtitle {
+      max-width: 820px;
+      color: #d7e0e4;
+      font-size: 18px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      color: #dcefee;
+      font-size: 13px;
+    }
+
+    .formula {
+      margin: 16px 0;
+      padding: 14px 16px;
+      background: var(--code);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .note, .warning {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border-radius: 8px;
+    }
+
+    .note {
+      background: var(--accent-soft);
+      border: 1px solid #bfe2dc;
+    }
+
+    .warning {
+      background: var(--warn-soft);
+      border: 1px solid #f1d48a;
+      color: #4f3a08;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 20px;
+      font-size: 15px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef3f7;
+      font-weight: 650;
+    }
+
+    ul, ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    .diagram {
+      width: 100%;
+      margin: 18px 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      overflow: hidden;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfcfd;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .simulator {
+      margin: 22px 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      overflow: hidden;
+    }
+
+    .simulator-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+    }
+
+    .scenario-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .scenario-btn {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      padding: 7px 12px;
+    }
+
+    .scenario-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .simulator-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(230px, .6fr);
+      gap: 0;
+    }
+
+    .sim-stage {
+      min-height: 360px;
+      padding: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #f4f8fa 100%);
+    }
+
+    .sim-panel {
+      border-left: 1px solid var(--line);
+      padding: 18px;
+      background: #ffffff;
+    }
+
+    .meter {
+      margin: 10px 0 16px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--code);
+    }
+
+    .meter strong {
+      display: block;
+      font-size: 26px;
+      line-height: 1.2;
+      color: var(--accent);
+    }
+
+    .decision {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 650;
+    }
+
+    .decision.block {
+      background: var(--accent-soft);
+      color: #0f4f49;
+    }
+
+    .decision.trip {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .busbar {
+      stroke: #1f2933;
+      stroke-width: 14;
+      stroke-linecap: round;
+    }
+
+    .branch {
+      stroke: #8793a1;
+      stroke-width: 7;
+      stroke-linecap: round;
+    }
+
+    .flow {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 14 11;
+      animation: flow 900ms linear infinite;
+    }
+
+    .flow.out {
+      stroke: #2563eb;
+      animation-direction: reverse;
+    }
+
+    .flow.fault {
+      stroke: #dc2626;
+      stroke-width: 6;
+    }
+
+    .fault-burst {
+      fill: #fee2e2;
+      stroke: #dc2626;
+      stroke-width: 3;
+      opacity: 0;
+      transform-origin: center;
+    }
+
+    .is-internal .fault-burst {
+      opacity: 1;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    .flow-label {
+      fill: var(--ink);
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .sim-caption {
+      fill: var(--muted);
+      font-size: 13px;
+    }
+
+    @keyframes flow {
+      to { stroke-dashoffset: -25; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: .72; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      nav {
+        position: static;
+      }
+
+      article {
+        padding: 22px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .simulator-head,
+      .simulator-body {
+        display: block;
+      }
+
+      .sim-panel {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flow,
+      .fault-burst {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="tag">继电保护培训教材</div>
+      <h1>基尔霍夫定律在母线差动保护中的应用</h1>
+      <p class="subtitle">用基尔霍夫电流定律解释母线差动保护的物理基础、动作判据和现场校验要点。</p>
+    </div>
+  </header>
+
+  <main>
+    <nav aria-label="章节导航">
+      <a href="#goals">学习目标</a>
+      <a href="#kcl">KCL 回顾</a>
+      <a href="#principle">母差保护原理</a>
+      <a href="#animation">电流流向动画</a>
+      <a href="#faults">区内与区外故障</a>
+      <a href="#ct">CT 极性与变比</a>
+      <a href="#criteria">动作判据</a>
+      <a href="#example">数值例题</a>
+      <a href="#pitfalls">常见误区</a>
+      <a href="#practice">课堂练习</a>
+    </nav>
+
+    <article>
+      <section id="goals">
+        <h2>学习目标</h2>
+        <ul>
+          <li>理解母线差动保护为什么本质上是基尔霍夫电流定律的工程应用。</li>
+          <li>能区分区外故障、区内故障时差流的不同来源。</li>
+          <li>能用 CT 二次电流计算差动电流和制动电流。</li>
+          <li>能识别 CT 极性、变比、饱和对保护动作的影响。</li>
+        </ul>
+      </section>
+
+      <section id="kcl">
+        <h2>KCL 回顾</h2>
+        <p>基尔霍夫电流定律指出：在任一节点，流入电流的代数和等于流出电流的代数和。换成保护语言，就是同一母线连接的所有支路电流按统一方向折算后，正常运行和区外故障时应接近平衡。</p>
+        <div class="formula">ΣI = I1 + I2 + ... + In ≈ 0</div>
+        <p>母线就是一个电气节点。母线差动保护把每个连接元件的 CT 二次电流采集进来，按照支路方向和 CT 极性统一换算后求和。这个求和结果就是差动电流。</p>
+      </section>
+
+      <section id="principle">
+        <h2>母差保护原理</h2>
+        <p>母线差动保护把母线看成保护区。保护区边界通常由各支路 CT 的安装位置决定。若故障在保护区内，进入故障点的电流不会从其他支路等量流出，KCL 平衡被破坏，差动电流增大。</p>
+
+        <div class="diagram" role="img" aria-label="母线差动保护示意图">
+          <svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#0f766e" />
+              </marker>
+            </defs>
+            <rect x="30" y="24" width="800" height="210" rx="8" fill="#fff" stroke="#d8dee8"/>
+            <line x1="150" y1="130" x2="710" y2="130" stroke="#1f2933" stroke-width="12" stroke-linecap="round"/>
+            <text x="402" y="108" font-size="22" fill="#1f2933" text-anchor="middle">母线</text>
+
+            <g stroke="#0f766e" stroke-width="4" marker-end="url(#arrow)">
+              <line x1="90" y1="70" x2="145" y2="120"/>
+              <line x1="90" y1="190" x2="145" y2="140"/>
+              <line x1="420" y1="55" x2="420" y2="118"/>
+              <line x1="770" y1="70" x2="715" y2="120"/>
+              <line x1="770" y1="190" x2="715" y2="140"/>
+            </g>
+
+            <g fill="#1f2933" font-size="16">
+              <text x="58" y="60">线路 1</text>
+              <text x="58" y="210">线路 2</text>
+              <text x="392" y="44">主变</text>
+              <text x="752" y="60">线路 3</text>
+              <text x="752" y="210">线路 4</text>
+            </g>
+
+            <g fill="#a16207" font-size="15">
+              <text x="120" y="116">CT</text>
+              <text x="120" y="155">CT</text>
+              <text x="432" y="100">CT</text>
+              <text x="697" y="116">CT</text>
+              <text x="697" y="155">CT</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="formula">差动电流：Id = |ΣI支路|</div>
+        <div class="formula">制动电流：Ir = 0.5 × Σ|I支路| 或按厂家定义取值</div>
+        <p>差动电流反映不平衡量，制动电流反映穿越电流规模。保护用两者组合判断是否为区内故障。</p>
+      </section>
+
+      <section id="animation">
+        <h2>电流流向动画</h2>
+        <p>点击不同工况，观察母线节点上电流是否能互相抵消。绿色表示流入母线，蓝色表示流出母线，红色表示母线区内故障点。</p>
+
+        <div class="simulator" data-scenario="normal">
+          <div class="simulator-head">
+            <h3>母差保护小动画</h3>
+            <div class="scenario-controls" aria-label="选择工况">
+              <button class="scenario-btn" type="button" data-scenario="normal" aria-pressed="true">正常运行</button>
+              <button class="scenario-btn" type="button" data-scenario="external" aria-pressed="false">区外故障</button>
+              <button class="scenario-btn" type="button" data-scenario="internal" aria-pressed="false">区内故障</button>
+            </div>
+          </div>
+
+          <div class="simulator-body">
+            <div class="sim-stage">
+              <svg id="busSim" viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" aria-label="母线差动保护电流动画">
+                <line class="branch" x1="110" y1="75" x2="245" y2="168"/>
+                <line class="branch" x1="110" y1="285" x2="245" y2="192"/>
+                <line class="branch" x1="650" y1="75" x2="515" y2="168"/>
+                <line class="branch" x1="650" y1="285" x2="515" y2="192"/>
+                <line class="busbar" x1="240" y1="180" x2="520" y2="180"/>
+
+                <path id="f1" class="flow" d="M110 75 L245 168"/>
+                <path id="f2" class="flow" d="M110 285 L245 192"/>
+                <path id="f3" class="flow out" d="M515 168 L650 75"/>
+                <path id="f4" class="flow out" d="M515 192 L650 285"/>
+                <path id="faultFlow" class="flow fault" d="M380 178 L380 250"/>
+                <circle id="faultBurst" class="fault-burst" cx="380" cy="258" r="22"/>
+
+                <text class="flow-label" x="66" y="68">线路 1</text>
+                <text class="flow-label" x="66" y="305">线路 2</text>
+                <text class="flow-label" x="645" y="68">线路 3</text>
+                <text class="flow-label" x="645" y="305">线路 4</text>
+                <text class="flow-label" x="357" y="160">母线</text>
+                <text id="faultText" class="flow-label" x="324" y="305">区内故障点</text>
+
+                <text id="i1Label" class="sim-caption" x="138" y="102">+2.0 A</text>
+                <text id="i2Label" class="sim-caption" x="138" y="268">+1.5 A</text>
+                <text id="i3Label" class="sim-caption" x="560" y="102">-2.2 A</text>
+                <text id="i4Label" class="sim-caption" x="560" y="268">-1.3 A</text>
+              </svg>
+            </div>
+
+            <div class="sim-panel">
+              <h3 id="scenarioTitle">正常运行</h3>
+              <p id="scenarioText">流入与流出基本相等，母线节点满足 KCL，差流接近零。</p>
+              <div class="meter">
+                <span>差动电流 Id</span>
+                <strong id="idValue">0.0 A</strong>
+              </div>
+              <div class="meter">
+                <span>制动电流 Ir</span>
+                <strong id="irValue">3.5 A</strong>
+              </div>
+              <div id="decision" class="decision block">保护闭锁：不跳闸</div>
+              <p class="small" id="calcText">ΣI = +2.0 +1.5 -2.2 -1.3 = 0.0 A</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faults">
+        <h2>区内与区外故障</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>工况</th>
+              <th>电流关系</th>
+              <th>KCL 解释</th>
+              <th>保护表现</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>正常运行</td>
+              <td>负荷电流流入与流出基本相等</td>
+              <td>母线节点电流代数和接近 0</td>
+              <td>Id 很小，不动作</td>
+            </tr>
+            <tr>
+              <td>区外故障</td>
+              <td>大电流穿越母线</td>
+              <td>电流仍从一个或多个支路流入，再从故障支路流出</td>
+              <td>理想情况下 Id 小，Ir 大，保护制动</td>
+            </tr>
+            <tr>
+              <td>区内故障</td>
+              <td>各电源支路向母线故障点供电</td>
+              <td>电流进入母线后在保护区内消耗，无法被流出支路抵消</td>
+              <td>Id 大，满足判据后跳闸</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="ct">
+        <h2>CT 极性与变比影响</h2>
+        <p>差动保护不是简单相加电流，而是先把每个 CT 的二次电流统一到同一参考方向和同一基准变比。任何一个环节错误，都会把区外故障误判成区内故障。</p>
+
+        <div class="grid">
+          <div class="card">
+            <h3>极性错误</h3>
+            <p>某支路 CT 极性接反时，原本应抵消的穿越电流会变成相加。典型表现是负荷越大、区外故障越严重，差流越大。</p>
+          </div>
+          <div class="card">
+            <h3>变比不一致</h3>
+            <p>不同支路 CT 变比不同，需要按一次电流或统一二次基准折算。未折算会形成固定比例的不平衡电流。</p>
+          </div>
+          <div class="card">
+            <h3>CT 饱和</h3>
+            <p>区外故障电流很大时，故障支路 CT 可能饱和，二次电流畸变，导致 KCL 在二次侧不再严格平衡。</p>
+          </div>
+          <div class="card">
+            <h3>断路器位置</h3>
+            <p>母差保护需要根据隔离开关和断路器状态动态确定哪些 CT 属于当前母线差动区。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="criteria">
+        <h2>动作判据</h2>
+        <p>工程上常用带制动的比例差动判据，避免区外大电流、CT 误差和暂态饱和造成误动。</p>
+        <div class="formula">动作条件一：Id &gt; Iset</div>
+        <div class="formula">动作条件二：Id &gt; k × Ir + Ibias</div>
+        <p>其中 <strong>Iset</strong> 是最小动作电流，<strong>k</strong> 是制动系数，<strong>Ibias</strong> 是偏置量。不同厂家对 Ir 的定义、分段斜率和饱和闭锁逻辑可能不同，整定和校验时必须以装置说明书为准。</p>
+        <div class="note">核心判断：区外故障时 Ir 很大但 Id 应受控；区内故障时 Id 随故障电流显著增大，超过制动曲线。</div>
+      </section>
+
+      <section id="example">
+        <h2>数值例题</h2>
+        <p>某单母线有 4 条支路，CT 二次电流已按同一方向折算。规定流入母线为正，流出母线为负。</p>
+        <table>
+          <thead>
+            <tr>
+              <th>支路</th>
+              <th>区外故障电流 / A</th>
+              <th>区内故障电流 / A</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>线路 1</td><td>+4.8</td><td>+4.8</td></tr>
+            <tr><td>线路 2</td><td>+3.2</td><td>+3.2</td></tr>
+            <tr><td>主变</td><td>+2.0</td><td>+2.0</td></tr>
+            <tr><td>故障线路/母线故障点等效</td><td>-10.0</td><td>0</td></tr>
+          </tbody>
+        </table>
+
+        <h3>区外故障</h3>
+        <div class="formula">Id = |4.8 + 3.2 + 2.0 - 10.0| = 0 A</div>
+        <div class="formula">Ir = 0.5 × (4.8 + 3.2 + 2.0 + 10.0) = 10.0 A</div>
+        <p>差流为零，制动电流大，保护不应动作。</p>
+
+        <h3>区内故障</h3>
+        <div class="formula">Id = |4.8 + 3.2 + 2.0 + 0| = 10.0 A</div>
+        <div class="formula">Ir = 0.5 × (4.8 + 3.2 + 2.0 + 0) = 5.0 A</div>
+        <p>差流明显增大，若满足最小动作电流和比例制动判据，保护动作跳开连接该母线的断路器。</p>
+      </section>
+
+      <section id="pitfalls">
+        <h2>常见误区</h2>
+        <ol>
+          <li><strong>只看差流，不看制动电流。</strong>区外大电流时必须结合制动量判断。</li>
+          <li><strong>忽略 CT 极性。</strong>一个支路极性接反，就可能把穿越电流变成差流。</li>
+          <li><strong>把一次图和二次图混用。</strong>计算前必须统一参考方向、变比和相别。</li>
+          <li><strong>认为 KCL 在任何二次暂态都严格成立。</strong>CT 饱和、暂态误差和采样延时会破坏二次侧平衡。</li>
+          <li><strong>忽略母线运行方式。</strong>双母线、倒闸操作、母联运行时，差动区需要随刀闸位置切换。</li>
+        </ol>
+      </section>
+
+      <section id="practice">
+        <h2>课堂练习</h2>
+        <ol>
+          <li>某母线三条支路折算二次电流分别为 +2.5 A、+1.8 A、-4.2 A。计算 Id，并判断更像正常/区外状态还是区内故障。</li>
+          <li>若上题第三条支路 CT 极性接反，计算新的 Id。说明为什么可能误动。</li>
+          <li>区外故障时某支路 CT 饱和导致输出从 -12 A 降为 -8 A，其余支路合计 +12 A。计算差流，并说明比例制动和 CT 饱和闭锁的作用。</li>
+          <li>画出一段双母线接线，标出哪些 CT 应纳入 I 母差动区，哪些应纳入 II 母差动区。</li>
+        </ol>
+        <div class="warning">课堂讨论重点：母差保护不是“电流大就跳”，而是判断保护区边界内是否出现了无法被 KCL 抵消的不平衡电流。</div>
+      </section>
+
+      <section>
+        <h2>一句话总结</h2>
+        <p>母线差动保护把母线当作 KCL 节点：区外故障时电流穿越保护区，代数和接近零；区内故障时电流汇入母线故障点，代数和显著偏离零，保护据此快速切除故障母线。</p>
+        <p class="small">建议配合现场 CT 回路图、保护装置定值单和录波文件进行讲解。</p>
+      </section>
+    </article>
+  </main>
+
+  <script>
+    const scenarios = {
+      normal: {
+        title: "正常运行",
+        text: "流入与流出基本相等，母线节点满足 KCL，差流接近零。",
+        values: ["+2.0 A", "+1.5 A", "-2.2 A", "-1.3 A"],
+        id: "0.0 A",
+        ir: "3.5 A",
+        calc: "ΣI = +2.0 +1.5 -2.2 -1.3 = 0.0 A",
+        decision: "保护闭锁：不跳闸",
+        trip: false,
+        internal: false,
+        outCount: 2
+      },
+      external: {
+        title: "区外故障",
+        text: "大电流穿越母线：流入和流出仍能抵消。差流小，制动电流大。",
+        values: ["+4.8 A", "+3.2 A", "-10.0 A", "+2.0 A"],
+        id: "0.0 A",
+        ir: "10.0 A",
+        calc: "ΣI = +4.8 +3.2 -10.0 +2.0 = 0.0 A",
+        decision: "比例制动：区外故障不动作",
+        trip: false,
+        internal: false,
+        outCount: 1
+      },
+      internal: {
+        title: "区内故障",
+        text: "各支路向母线故障点供电，流入电流无法被流出支路抵消，差流显著增大。",
+        values: ["+4.8 A", "+3.2 A", "+2.0 A", "0.0 A"],
+        id: "10.0 A",
+        ir: "5.0 A",
+        calc: "ΣI = +4.8 +3.2 +2.0 +0.0 = +10.0 A",
+        decision: "保护动作：跳开母线相关断路器",
+        trip: true,
+        internal: true,
+        outCount: 0
+      }
+    };
+
+    const sim = document.querySelector(".simulator");
+    const buttons = document.querySelectorAll(".scenario-btn");
+    const labels = ["i1Label", "i2Label", "i3Label", "i4Label"].map(id => document.getElementById(id));
+    const flows = ["f1", "f2", "f3", "f4"].map(id => document.getElementById(id));
+    const faultFlow = document.getElementById("faultFlow");
+    const faultText = document.getElementById("faultText");
+    const faultBurst = document.getElementById("faultBurst");
+    const title = document.getElementById("scenarioTitle");
+    const text = document.getElementById("scenarioText");
+    const idValue = document.getElementById("idValue");
+    const irValue = document.getElementById("irValue");
+    const calcText = document.getElementById("calcText");
+    const decision = document.getElementById("decision");
+
+    function setScenario(name) {
+      const data = scenarios[name];
+      sim.dataset.scenario = name;
+      sim.classList.toggle("is-internal", data.internal);
+
+      buttons.forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.scenario === name));
+      });
+
+      labels.forEach((label, index) => {
+        label.textContent = data.values[index];
+      });
+
+      flows.forEach((flow, index) => {
+        flow.classList.toggle("out", index >= 4 - data.outCount);
+        flow.style.opacity = data.values[index] === "0.0 A" ? ".25" : "1";
+      });
+
+      faultFlow.style.opacity = data.internal ? "1" : "0";
+      faultText.style.opacity = data.internal ? "1" : "0";
+      faultBurst.style.opacity = data.internal ? "1" : "0";
+
+      title.textContent = data.title;
+      text.textContent = data.text;
+      idValue.textContent = data.id;
+      irValue.textContent = data.ir;
+      calcText.textContent = data.calc;
+      decision.textContent = data.decision;
+      decision.className = data.trip ? "decision trip" : "decision block";
+    }
+
+    buttons.forEach(button => {
+      button.addEventListener("click", () => setScenario(button.dataset.scenario));
+    });
+
+    setScenario("normal");
+  </script>
+</body>
+</html>
